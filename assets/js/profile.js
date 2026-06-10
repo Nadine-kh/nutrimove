@@ -58,6 +58,6 @@ function calcWater(profile) {
   const p = profile || getProfile();
   const base = p.weight * 30;
   const actAdj = { 1.2: 0, 1.375: 200, 1.55: 400, 1.725: 600, 1.9: 800 };
-  const adj = actAdj[p.activity] || 300;
+  const adj = actAdj[p.activity] ?? 300;
   return Math.round((base + adj) / 100) * 100;
 }
