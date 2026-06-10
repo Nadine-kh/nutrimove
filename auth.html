@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c9a6e">
+  <title>NutriMove — Войти</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <style>
+    body { background: var(--cream); min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+
+    .auth-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(0,0,0,.10);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--warm-black);
+      margin-bottom: 2rem;
+      letter-spacing: -.02em;
+    }
+    .auth-logo-icon { font-size: 2rem; display: block; margin-bottom: .35rem; }
+
+    /* Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 1.75rem;
+    }
+    .auth-tab {
+      border: none;
+      background: none;
+      padding: .6rem;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--warm-gray-light);
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .auth-tab.active {
+      background: #fff;
+      color: var(--warm-black);
+      box-shadow: 0 1px 4px rgba(0,0,0,.10);
+    }
+
+    /* Form */
+    .auth-form { display: flex; flex-direction: column; gap: 1rem; }
+    .auth-input {
+      width: 100%;
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color .15s;
+      background: #fff;
+      color: var(--warm-black);
+    }
+    .auth-input:focus { border-color: var(--sage); }
+    .auth-input::placeholder { color: var(--warm-gray-light); }
+
+    .auth-btn {
+      width: 100%;
+      padding: .85rem;
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      margin-top: .25rem;
+    }
+    .auth-btn:hover { opacity: .9; }
+    .auth-btn:active { transform: scale(.98); }
+    .auth-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .auth-error {
+      font-size: 13px;
+      color: #d05050;
+      background: #fdf0f0;
+      border: 1px solid #f5c0c0;
+      border-radius: 8px;
+      padding: .6rem .9rem;
+      display: none;
+    }
+    .auth-error.show { display: block; }
+
+    .auth-success {
+      font-size: 13px;
+      color: #2e7d4f;
+      background: #f0faf4;
+      border: 1px solid #a0dbb8;
+      border-radius: 8px;
+      padding: .6rem .9rem;
+      display: none;
+      text-align: center;
+    }
+    .auth-success.show { display: block; }
+
+    .auth-divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--warm-gray-light);
+      margin: .5rem 0;
+    }
+
+    .auth-hint {
+      font-size: 12px;
+      color: var(--warm-gray-light);
+      text-align: center;
+      margin-top: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .auth-loader {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: .4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="auth-card">
+  <div class="auth-logo">
+    <span class="auth-logo-icon">🌿</span>
+    NutriMove
+  </div>
+
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tab-login"  onclick="switchTab('login')">Войти</button>
+    <button class="auth-tab"        id="tab-signup" onclick="switchTab('signup')">Регистрация</button>
+  </div>
+
+  <!-- Login -->
+  <div id="form-login" class="auth-form">
+    <input class="auth-input" type="email"    id="login-email" placeholder="Email" autocomplete="email">
+    <input class="auth-input" type="password" id="login-pass"  placeholder="Пароль" autocomplete="current-password">
+    <div class="auth-error" id="login-error"></div>
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Войти</button>
+  </div>
+
+  <!-- Register -->
+  <div id="form-signup" class="auth-form" style="display:none">
+    <input class="auth-input" type="email"    id="signup-email" placeholder="Email" autocomplete="email">
+    <input class="auth-input" type="password" id="signup-pass"  placeholder="Пароль (мин. 6 символов)" autocomplete="new-password">
+    <div class="auth-error"   id="signup-error"></div>
+    <div class="auth-success" id="signup-success"></div>
+    <button class="auth-btn" id="signup-btn" onclick="doSignup()">Создать аккаунт</button>
+  </div>
+
+  <div class="auth-hint" id="auth-hint">
+    Войди, чтобы твои данные синхронизировались<br>на всех устройствах.
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script>
+  /* ── Tab switch ── */
+  function switchTab(tab) {
+    document.getElementById('form-login').style.display  = tab === 'login'  ? 'flex' : 'none';
+    document.getElementById('form-signup').style.display = tab === 'signup' ? 'flex' : 'none';
+    document.getElementById('tab-login').classList.toggle('active',  tab === 'login');
+    document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  }
+
+  /* ── Return URL ── */
+  function getReturnUrl() {
+    const p = new URLSearchParams(window.location.search);
+    const ret = p.get('return') || 'guide.html';
+    // Whitelist — only allow local page names
+    return /^[a-zA-Z0-9_-]+\.html$/.test(ret) ? ret : 'guide.html';
+  }
+
+  /* ── Loading state ── */
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.innerHTML = loading ? '<span class="auth-loader"></span> Загрузка…' : btn.dataset.label;
+  }
+
+  document.getElementById('login-btn').dataset.label  = 'Войти';
+  document.getElementById('signup-btn').dataset.label = 'Создать аккаунт';
+
+  /* ── Login ── */
+  async function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-pass').value;
+    const err   = document.getElementById('login-error');
+    err.classList.remove('show');
+
+    if (!email || !pass) { showErr(err, 'Заполни email и пароль'); return; }
+
+    setLoading('login-btn', true);
+    try {
+      await sbSignIn(email, pass);
+      await sbSyncAll(); // pull all data to localStorage
+      window.location.href = getReturnUrl();
+    } catch(e) {
+      showErr(err, friendlyError(e.message));
+      setLoading('login-btn', false);
+    }
+  }
+
+  /* ── Sign up ── */
+  async function doSignup() {
+    const email = document.getElementById('signup-email').value.trim();
+    const pass  = document.getElementById('signup-pass').value;
+    const err   = document.getElementById('signup-error');
+    const ok    = document.getElementById('signup-success');
+    err.classList.remove('show');
+    ok.classList.remove('show');
+
+    if (!email || !pass) { showErr(err, 'Заполни email и пароль'); return; }
+    if (pass.length < 6) { showErr(err, 'Пароль — минимум 6 символов'); return; }
+
+    setLoading('signup-btn', true);
+    try {
+      const user = await sbSignUp(email, pass);
+      if (user && !user.email_confirmed_at) {
+        // Email confirmation required
+        ok.textContent = '✓ Письмо отправлено. Проверь почту и подтверди регистрацию.';
+        ok.classList.add('show');
+        setLoading('signup-btn', false);
+      } else {
+        // Auto-confirmed (email confirmation off in Supabase)
+        await sbSyncAll();
+        window.location.href = 'index.html'; // go to onboarding for new user
+      }
+    } catch(e) {
+      showErr(err, friendlyError(e.message));
+      setLoading('signup-btn', false);
+    }
+  }
+
+  /* ── Helpers ── */
+  function showErr(el, msg) {
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function friendlyError(msg) {
+    if (/invalid login/i.test(msg))        return 'Неверный email или пароль';
+    if (/already registered/i.test(msg))   return 'Этот email уже зарегистрирован';
+    if (/email not confirmed/i.test(msg))  return 'Подтверди email перед входом';
+    if (/user already exists/i.test(msg))  return 'Пользователь уже существует';
+    if (/network|fetch|ERR_/i.test(msg))   return 'Проблема с сетью. Проверь интернет';
+    if (/rate limit/i.test(msg))           return 'Слишком много попыток. Подожди немного и попробуй снова';
+    return msg;
+  }
+
+  /* ── Enter key ── */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const activeTab = document.getElementById('tab-login').classList.contains('active') ? 'login' : 'signup';
+    if (activeTab === 'login')  doLogin();
+    else                        doSignup();
+  });
+
+  /* ── Already logged in? ── */
+  (async () => {
+    const user = await sbGetUser();
+    if (user) {
+      window.location.href = getReturnUrl();
+    }
+  })();
+</script>
+
+</body>
+</html>

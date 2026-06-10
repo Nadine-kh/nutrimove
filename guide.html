@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c9a6e">
+  <title>NutriMove — Гид по питанию</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+</head>
+<body>
+
+<!-- ── Sidebar overlay (mobile) ── -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-shell">
+
+  <!-- ══════════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <a href="guide.html" class="logo-link">
+        <span class="logo-icon">🌿</span>
+        NutriMove
+      </a>
+    </div>
+
+    <!-- Profile card -->
+    <div class="sidebar-profile" id="sidebar-profile">
+      <!-- rendered by guide.js renderSidebarProfile() -->
+    </div>
+
+    <!-- Nav -->
+    <nav>
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.main">Главная</div>
+        <button class="nav-item active" data-page="home" onclick="showPage('home')">
+          <span class="nav-icon">🏠</span>
+          <span data-i18n="nav.home">Обзор</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.nutrition">Питание</div>
+        <button class="nav-item" data-page="macros" onclick="showPage('macros')">
+          <span class="nav-icon">🧬</span>
+          <span data-i18n="nav.macros">Макронутриенты</span>
+        </button>
+        <button class="nav-item" data-page="micro" onclick="showPage('micro')">
+          <span class="nav-icon">💊</span>
+          <span data-i18n="nav.micro">Витамины и минералы</span>
+        </button>
+        <button class="nav-item" data-page="hydration" onclick="showPage('hydration')">
+          <span class="nav-icon">💧</span>
+          <span data-i18n="nav.hydration">Гидратация</span>
+        </button>
+        <button class="nav-item" data-page="plate" onclick="showPage('plate')">
+          <span class="nav-icon">🍽️</span>
+          <span data-i18n="nav.plate">Тарелка здоровья</span>
+        </button>
+        <button class="nav-item" data-page="groups" onclick="showPage('groups')">
+          <span class="nav-icon">🥦</span>
+          <span data-i18n="nav.groups">Группы продуктов</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.strategies">Стратегии</div>
+        <button class="nav-item" data-page="diets" onclick="showPage('diets')">
+          <span class="nav-icon">🫒</span>
+          <span data-i18n="nav.diets">Типы питания</span>
+        </button>
+        <button class="nav-item" data-page="goal" onclick="showPage('goal')">
+          <span class="nav-icon">🎯</span>
+          <span data-i18n="nav.goal">По цели</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.health">Здоровье</div>
+        <button class="nav-item" data-page="diseases" onclick="showPage('diseases')">
+          <span class="nav-icon">🫀</span>
+          <span data-i18n="nav.diseases">При заболеваниях</span>
+        </button>
+        <button class="nav-item" data-page="allergies" onclick="showPage('allergies')">
+          <span class="nav-icon">⚠️</span>
+          <span data-i18n="nav.allergies">Аллергии</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.tools">Инструменты</div>
+        <button class="nav-item" data-page="myths" onclick="showPage('myths')">
+          <span class="nav-icon">🔍</span>
+          <span data-i18n="nav.myths">Мифы о питании</span>
+        </button>
+        <button class="nav-item" data-page="calc" onclick="showPage('calc')">
+          <span class="nav-icon">🧮</span>
+          <span data-i18n="nav.calc">Калькуляторы</span>
+        </button>
+        <button class="nav-item" data-page="label" onclick="showPage('label')">
+          <span class="nav-icon">🏷️</span>
+          <span data-i18n="nav.label">Читаем этикетки</span>
+        </button>
+        <button class="nav-item" data-page="quiz" onclick="showPage('quiz')">
+          <span class="nav-icon">🧠</span>
+          <span data-i18n="nav.quiz">Тест знаний</span>
+        </button>
+        <button class="nav-item" data-page="mealplan" onclick="showPage('mealplan')">
+          <span class="nav-icon">🥘</span>
+          <span data-i18n="nav.mealplan">План питания</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.library">Библиотека</div>
+        <button class="nav-item" data-page="bookmarks" onclick="showPage('bookmarks')">
+          <span class="nav-icon">⭐</span>
+          <span data-i18n="nav.bookmarks">Закладки</span>
+          <span class="nav-badge" id="bm-badge">0</span>
+        </button>
+        <button class="nav-item" data-page="sources" onclick="showPage('sources')">
+          <span class="nav-icon">📚</span>
+          <span data-i18n="nav.sources">Источники</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="nav.other">Другое</div>
+        <a class="nav-item" href="fitness.html">
+          <span class="nav-icon">🏋️</span>
+          <span data-i18n="nav.fitness">Фитнес</span>
+        </a>
+        <a class="nav-item" href="dashboard.html">
+          <span class="nav-icon">📊</span>
+          <span data-i18n="nav.dashboard">Дневник</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Language switcher -->
+    <div class="lang-switch">
+      <button class="lang-btn active" id="lang-ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn"        id="lang-en" onclick="setLang('en')">EN</button>
+    </div>
+
+    <!-- Sign out -->
+    <button class="sidebar-signout" onclick="sbSignOut()" title="Выйти">
+      <span>🚪</span> Выйти
+    </button>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="hamburger" id="hamburger" onclick="openSidebar()" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar-search">
+        <div class="search-wrap" id="search-wrap">
+          <input type="text" id="search-input" placeholder="Поиск продуктов…" autocomplete="off">
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="topbar-btn" id="bm-toggle" onclick="toggleBookmarkCurrent()" title="Закладка">☆</button>
+        <a href="fitness.html" class="topbar-btn" title="Фитнес">🏋️</a>
+        <a href="dashboard.html" class="topbar-btn" title="Дневник">📊</a>
+      </div>
+    </div>
+
+    <!-- ── Pages ── -->
+    <div id="page-home"      class="page active"></div>
+    <div id="page-macros"    class="page"></div>
+    <div id="page-micro"     class="page"></div>
+    <div id="page-hydration" class="page"></div>
+    <div id="page-plate"     class="page"></div>
+    <div id="page-groups"    class="page"></div>
+    <div id="page-diets"     class="page"></div>
+    <div id="page-goal"      class="page"></div>
+    <div id="page-diseases"  class="page"></div>
+    <div id="page-allergies" class="page"></div>
+    <div id="page-myths"     class="page"></div>
+    <div id="page-calc"      class="page"></div>
+    <div id="page-label"     class="page"></div>
+    <div id="page-quiz"      class="page"></div>
+    <div id="page-mealplan"  class="page"></div>
+    <div id="page-bookmarks" class="page"></div>
+    <div id="page-sources"   class="page"></div>
+
+  </main>
+
+</div>
+
+<!-- ── Bottom nav (mobile) ── -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" data-page="home" onclick="showPage('home')">
+    <span class="bi-icon">🏠</span>
+    <span data-i18n="nav.home">Обзор</span>
+  </button>
+  <button class="bnav-item" data-page="macros" onclick="showPage('macros')">
+    <span class="bi-icon">🧬</span>
+    <span data-i18n="nav.macros">Макро</span>
+  </button>
+  <button class="bnav-item" data-page="calc" onclick="showPage('calc')">
+    <span class="bi-icon">🧮</span>
+    <span data-i18n="nav.calc">Расчёт</span>
+  </button>
+  <button class="bnav-item" data-page="quiz" onclick="showPage('quiz')">
+    <span class="bi-icon">🧠</span>
+    <span data-i18n="nav.quiz">Тест</span>
+  </button>
+  <button class="bnav-item" data-page="bookmarks" onclick="showPage('bookmarks')">
+    <span class="bi-icon">⭐</span>
+    <span data-i18n="nav.bookmarks">Закладки</span>
+  </button>
+</nav>
+
+<!-- ── Scripts ── -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/profile.js"></script>
+<script src="assets/js/bookmarks.js"></script>
+<script src="assets/js/foodDB.js"></script>
+<script src="assets/js/calculators.js"></script>
+<script src="assets/js/quiz.js"></script>
+<script src="assets/js/guide.js"></script>
+<script>
+/* Auth check + background Supabase sync */
+(async function() {
+  const user = await sbRequireAuth();
+  if (!user) return; // redirecting to auth.html
+  // Silently sync from DB in background, then refresh UI
+  sbSyncAll().then(() => {
+    if (typeof updateBookmarkCount === 'function')   updateBookmarkCount();
+    if (typeof renderSidebarProfile === 'function') renderSidebarProfile();
+  }).catch(e => console.error('[sb] sync:', e));
+})();
+</script>
+
+<!-- Sidebar toggle helpers (used by sidebar/hamburger) -->
+<script>
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// Language button state sync
+(function() {
+  const lang = localStorage.getItem('nm-lang') || 'ru';
+  document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+})();
+
+// Wrap setLang to also update button state
+const _origSetLang = window.setLang;
+window.setLang = function(lang) {
+  if (_origSetLang) _origSetLang(lang);
+  document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+};
+</script>
+
+</body>
+</html>

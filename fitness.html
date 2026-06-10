@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c9a6e">
+  <title>NutriMove — Фитнес</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <style>
+    /* ══════════════════════════════════════
+       FITNESS-SPECIFIC STYLES
+    ══════════════════════════════════════ */
+
+    /* ── Stats row ── */
+    .fit-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .fit-stat-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+    .fit-stat-val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--sage);
+      line-height: 1;
+    }
+    .fit-stat-label { font-size: 12px; color: var(--warm-gray-light); margin-top: .25rem; }
+
+    /* ── Active program block ── */
+    .fit-active-program {
+      background: #fff;
+      border: 1px solid var(--cream-dark);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .fit-active-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .fit-active-icon { font-size: 2rem; }
+    .fit-active-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--warm-gray-light); }
+    .fit-active-title { font-size: 18px; font-weight: 700; color: var(--warm-black); }
+    .fit-active-header .btn { margin-left: auto; }
+
+    .fit-progress-bar-wrap {
+      height: 6px;
+      background: var(--cream-dark);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: .75rem;
+    }
+    .fit-progress-bar {
+      height: 100%;
+      background: var(--sage);
+      border-radius: 3px;
+      transition: width .4s ease;
+    }
+
+    .fit-active-days {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .fit-day-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--cream-dark);
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warm-gray);
+    }
+    .fit-day-chip.done {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    .fit-start-btn { width: 100%; }
+    .fit-week-done {
+      text-align: center;
+      font-weight: 600;
+      color: var(--sage);
+      font-size: 15px;
+      padding: .5rem;
+    }
+
+    .fit-no-program {
+      text-align: center;
+      padding: 2rem;
+      background: var(--cream);
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+    }
+    .fit-no-icon { font-size: 3rem; margin-bottom: .75rem; }
+    .fit-no-program p { color: var(--warm-gray-light); margin-bottom: 1rem; }
+
+    /* ── Quick grid ── */
+    .fit-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .fit-quick-card {
+      background: var(--cream);
+      border: 1px solid var(--cream-dark);
+      border-radius: var(--radius);
+      padding: 1rem .75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .3rem;
+      cursor: pointer;
+      transition: all .18s;
+      text-align: center;
+    }
+    .fit-quick-card:hover {
+      background: #fff;
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+    .fit-quick-icon { font-size: 1.75rem; }
+    .fit-quick-label { font-size: 13px; font-weight: 700; color: var(--warm-black); }
+    .fit-quick-sub { font-size: 11px; color: var(--warm-gray-light); }
+
+    /* ── Muscle groups ── */
+    .fit-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .5rem;
+    }
+    .fit-group-chip {
+      background: color-mix(in srgb, var(--gc) 15%, white);
+      border: 1px solid color-mix(in srgb, var(--gc) 30%, white);
+      border-radius: var(--radius-sm);
+      padding: .6rem .5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .25rem;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warm-black);
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center;
+    }
+    .fit-group-chip:hover {
+      background: color-mix(in srgb, var(--gc) 30%, white);
+      transform: translateY(-1px);
+    }
+    .fit-group-chip span:first-child { font-size: 1.4rem; }
+
+    /* ── Programs grid ── */
+    .fit-programs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .fit-program-card {
+      background: #fff;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    .fit-program-card:hover { box-shadow: var(--shadow); }
+    .fit-program-card.active { border-color: var(--sage); }
+
+    .fit-pc-top {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: 1rem;
+      position: relative;
+    }
+    .fit-pc-icon { font-size: 2rem; flex-shrink: 0; }
+    .fit-pc-name { font-size: 18px; font-weight: 700; color: var(--warm-black); }
+    .fit-pc-goal { font-size: 12px; color: var(--warm-gray-light); margin-top: .2rem; }
+    .fit-pc-badge {
+      position: absolute;
+      top: .75rem;
+      right: .75rem;
+      background: var(--sage);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .fit-pc-body { padding: 0 1rem .75rem; }
+    .fit-pc-desc { font-size: 13px; color: var(--warm-gray); line-height: 1.5; margin-bottom: .75rem; }
+    .fit-pc-info {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--warm-gray-light);
+    }
+    .fit-pc-actions {
+      padding: .75rem 1rem 1rem;
+      display: flex;
+      gap: .5rem;
+      border-top: 1px solid var(--cream-dark);
+    }
+    .fit-pc-actions .btn { flex: 1; }
+
+    /* ── Library ── */
+    .fit-lib-filters {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      margin-bottom: 1.25rem;
+    }
+    .fit-lib-search {
+      width: 100%;
+      padding: .6rem 1rem;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .fit-lib-search:focus { border-color: var(--sage); }
+    .fit-lib-filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .5rem;
+    }
+    .fit-lib-filter-row select {
+      width: 100%;
+      padding: .5rem .75rem;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: #fff;
+      color: var(--warm-black);
+      outline: none;
+    }
+    .fit-lib-filter-row select:focus { border-color: var(--sage); }
+
+    .fit-lib-group { margin-bottom: 1.5rem; }
+    .fit-lib-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--warm-black);
+      padding-left: .75rem;
+      margin: 0 0 .75rem;
+    }
+    .fit-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: .6rem;
+    }
+    .fit-lib-card {
+      background: #fff;
+      border: 1px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      padding: .75rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .fit-lib-card:hover {
+      border-color: var(--sage-light);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }
+    .fit-lib-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: .35rem;
+    }
+    .fit-lib-card-name { font-size: 13px; font-weight: 600; color: var(--warm-black); line-height: 1.35; }
+    .fit-lib-level-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .fit-lib-card-muscles { font-size: 11px; color: var(--warm-gray-light); margin-bottom: .25rem; }
+    .fit-lib-card-equip { font-size: 11px; color: var(--warm-gray); }
+    .fit-lib-empty { text-align: center; padding: 2rem; color: var(--warm-gray-light); }
+
+    /* ── Calc ── */
+    .fit-calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .fit-calc-desc { font-size: 13px; color: var(--warm-gray-light); margin-bottom: 1rem; }
+    .fit-calc-result { margin-top: 1rem; }
+    .fit-calc-error { color: #e07070; font-size: 13px; }
+
+    .fit-1rm-res { background: var(--cream); border-radius: var(--radius-sm); padding: 1rem; }
+    .fit-1rm-main { text-align: center; margin-bottom: .75rem; }
+    .fit-1rm-val { font-size: 2.5rem; font-weight: 800; color: var(--sage); }
+    .fit-1rm-sub { display: block; font-size: 12px; color: var(--warm-gray-light); }
+    .fit-1rm-table { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .35rem; }
+    .fit-1rm-row {
+      background: #fff;
+      border-radius: 6px;
+      padding: .4rem .5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--warm-gray);
+    }
+    .fit-1rm-row strong { color: var(--warm-black); font-size: 13px; }
+    .fit-burn-res { background: var(--cream); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+    .fit-burn-main { margin-bottom: .5rem; }
+
+    /* ── Modals ── */
+    .fit-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 2000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: fadeIn .18s ease;
+    }
+    @media (min-width: 600px) {
+      .fit-modal-overlay { align-items: center; padding: 1.5rem; }
+    }
+    .fit-modal {
+      background: #fff;
+      border-radius: var(--radius) var(--radius) 0 0;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp .22s ease;
+    }
+    @media (min-width: 600px) {
+      .fit-modal { border-radius: var(--radius); max-height: 80vh; }
+    }
+    .fit-modal-workout { max-width: 640px; }
+
+    .fit-modal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: 1.25rem;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      border-bottom: 1px solid var(--cream-dark);
+    }
+    .fit-modal-icon { font-size: 2.5rem; flex-shrink: 0; }
+    .fit-modal-header h2 { margin: 0; font-size: 20px; }
+    .fit-modal-header p { margin: .2rem 0 0; font-size: 13px; color: var(--warm-gray-light); }
+    .fit-modal-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--warm-gray-light);
+      padding: .25rem .5rem;
+      flex-shrink: 0;
+    }
+    .fit-modal-body { padding: 1.25rem; }
+    .fit-modal-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--cream-dark);
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+    }
+    .fit-modal-footer .btn { width: 100%; }
+
+    .fit-modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: .5rem;
+      text-align: center;
+      margin: 1rem 0;
+      padding: .75rem;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+    }
+    .fit-modal-stats div { font-size: 13px; color: var(--warm-gray); line-height: 1.4; }
+    .fit-modal-stats strong { font-size: 20px; display: block; }
+
+    .fit-day-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .75rem;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      margin-bottom: .5rem;
+    }
+    .fit-day-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warm-gray-light);
+      text-transform: uppercase;
+      min-width: 40px;
+    }
+    .fit-day-label { font-size: 13px; font-weight: 600; color: var(--warm-black); }
+    .fit-day-ex { font-size: 11px; color: var(--warm-gray-light); }
+    .fit-day-row .btn { margin-left: auto; flex-shrink: 0; }
+
+    /* Workout day modal */
+    .fit-workout-list { display: flex; flex-direction: column; gap: .6rem; }
+    .fit-workout-ex {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: .75rem;
+    }
+    .fit-wex-num {
+      width: 28px;
+      height: 28px;
+      background: var(--sage);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .fit-wex-info { flex: 1; min-width: 0; }
+    .fit-wex-name { font-size: 14px; font-weight: 600; color: var(--warm-black); cursor: pointer; }
+    .fit-wex-name:hover { color: var(--sage); }
+    .fit-wex-meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; align-items: center; }
+    .fit-wex-sets { font-size: 12px; color: var(--warm-gray); font-weight: 600; }
+    .fit-wex-rest { font-size: 11px; color: var(--warm-gray-light); }
+    .fit-wex-info-btn {
+      background: none;
+      border: 1px solid var(--cream-dark);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--warm-gray-light);
+      flex-shrink: 0;
+    }
+    .fit-done-badge {
+      text-align: center;
+      font-weight: 700;
+      color: var(--sage);
+      font-size: 16px;
+    }
+
+    /* Exercise detail */
+    .fit-ex-badges { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .fit-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--cream-dark);
+      color: var(--warm-gray);
+    }
+    .fit-ex-section { margin-bottom: 1rem; }
+    .fit-ex-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--warm-gray-light);
+      margin-bottom: .35rem;
+    }
+    .fit-ex-section p { font-size: 14px; color: var(--warm-gray); line-height: 1.55; margin: 0; }
+    .fit-ex-params {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: .5rem;
+    }
+    .fit-ex-param {
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      padding: .6rem .75rem;
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+    }
+    .fit-ex-param span { font-size: 11px; color: var(--warm-gray-light); }
+    .fit-ex-param strong { font-size: 15px; color: var(--warm-black); }
+
+    /* ── Keyframes ── */
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .fit-stats-row { grid-template-columns: repeat(3,1fr); gap: .4rem; }
+      .fit-stat-val { font-size: 1.5rem; }
+      .fit-quick-grid { grid-template-columns: repeat(3,1fr); gap: .4rem; }
+      .fit-groups-grid { grid-template-columns: repeat(5,1fr); }
+      .fit-lib-filter-row { grid-template-columns: 1fr; }
+      .fit-calc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 440px) {
+      .fit-groups-grid { grid-template-columns: repeat(2,1fr); }
+      .fit-quick-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar overlay (mobile) ── -->
+<div class="sidebar-overlay" id="fit-overlay"></div>
+
+<div class="app-shell">
+
+  <!-- ══════════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="fit-sidebar">
+
+    <div class="sidebar-logo">
+      <a href="fitness.html" class="logo-link">
+        <span class="logo-icon">🌿</span>
+        NutriMove
+      </a>
+    </div>
+
+    <nav>
+      <div class="nav-group">
+        <div class="nav-group-label">Фитнес</div>
+        <button class="fit-nav-item nav-item active" data-page="home" onclick="showFitPage('home')">
+          <span class="nav-icon">🏠</span>
+          <span>Обзор</span>
+        </button>
+        <button class="fit-nav-item nav-item" data-page="programs" onclick="showFitPage('programs')">
+          <span class="nav-icon">📋</span>
+          <span>Программы</span>
+        </button>
+        <button class="fit-nav-item nav-item" data-page="library" onclick="showFitPage('library')">
+          <span class="nav-icon">📚</span>
+          <span>Библиотека упражнений</span>
+        </button>
+        <button class="fit-nav-item nav-item" data-page="calc" onclick="showFitPage('calc')">
+          <span class="nav-icon">🧮</span>
+          <span>Калькуляторы</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Другое</div>
+        <a class="nav-item" href="guide.html">
+          <span class="nav-icon">🌿</span>
+          <span>Гид по питанию</span>
+        </a>
+        <a class="nav-item" href="dashboard.html">
+          <span class="nav-icon">📊</span>
+          <span>Дневник</span>
+        </a>
+      </div>
+    </nav>
+
+    <button class="sidebar-signout" onclick="sbSignOut()" title="Выйти">
+      <span>🚪</span> Выйти
+    </button>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="hamburger" id="fit-hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" style="font-size:16px;font-weight:700;color:var(--warm-black)">🏋️ Фитнес</div>
+      <div class="topbar-actions">
+        <a href="guide.html" class="topbar-btn" title="Гид по питанию">🌿</a>
+        <a href="dashboard.html" class="topbar-btn" title="Дневник">📊</a>
+      </div>
+    </div>
+
+    <!-- ── Pages ── -->
+    <div id="page-fit-home"     class="page fit-page active"></div>
+    <div id="page-fit-programs" class="page fit-page"></div>
+    <div id="page-fit-library"  class="page fit-page"></div>
+    <div id="page-fit-calc"     class="page fit-page"></div>
+
+  </main>
+</div>
+
+<!-- ── Bottom nav (mobile) ── -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" data-page="home" onclick="showFitPage('home')">
+    <span class="bi-icon">🏠</span>
+    <span>Обзор</span>
+  </button>
+  <button class="bnav-item" data-page="programs" onclick="showFitPage('programs')">
+    <span class="bi-icon">📋</span>
+    <span>Программы</span>
+  </button>
+  <button class="bnav-item" data-page="library" onclick="showFitPage('library')">
+    <span class="bi-icon">📚</span>
+    <span>Упражнения</span>
+  </button>
+  <button class="bnav-item" data-page="calc" onclick="showFitPage('calc')">
+    <span class="bi-icon">🧮</span>
+    <span>Расчёт</span>
+  </button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/fitness.js"></script>
+<script>
+/* Auth check + background Supabase sync */
+(async function() {
+  const user = await sbRequireAuth();
+  if (!user) return;
+  sbSyncAll().then(() => {
+    if (typeof renderFitnessHome === 'function') renderFitnessHome();
+  }).catch(e => console.error('[sb] sync:', e));
+})();
+</script>
+
+</body>
+</html>

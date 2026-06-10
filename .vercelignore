@@ -1,0 +1,8 @@
+node_modules/
+tests/
+vitest.config.js
+package-lock.json
+.claude/
+.rtk/
+README.md
+CLAUDE.md

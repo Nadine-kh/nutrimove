@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c9a6e">
+  <title>NutriMove — Начало</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/profile.js"></script>
+</head>
+<body>
+
+<div class="ob-wrap">
+  <div class="ob-card">
+
+    <!-- Logo -->
+    <div class="ob-logo">
+      <span class="ob-logo-icon">🌿</span>
+      NutriMove
+    </div>
+
+    <!-- Progress dots -->
+    <div class="ob-progress" id="ob-progress">
+      <div class="ob-dot active" data-step="0"></div>
+      <div class="ob-dot" data-step="1"></div>
+      <div class="ob-dot" data-step="2"></div>
+      <div class="ob-dot" data-step="3"></div>
+      <div class="ob-dot" data-step="4"></div>
+    </div>
+
+    <!-- ── Step 1: Goal ── -->
+    <div class="ob-step active" id="step-0">
+      <div class="ob-step-label">Шаг 1 из 5</div>
+      <h2>Какова ваша цель?</h2>
+      <p>Выберите главное направление — мы подстроим рекомендации под вас.</p>
+      <div class="option-grid" id="goal-grid">
+        <div class="option-card" data-val="loss" onclick="selectOption('goal-grid',this,'goal')">
+          <div class="oc-icon">⚖️</div>
+          <div class="oc-label">Похудение</div>
+          <div class="oc-sub">Дефицит калорий</div>
+        </div>
+        <div class="option-card" data-val="gain" onclick="selectOption('goal-grid',this,'goal')">
+          <div class="oc-icon">💪</div>
+          <div class="oc-label">Набор мышц</div>
+          <div class="oc-sub">Профицит + белок</div>
+        </div>
+        <div class="option-card" data-val="health" onclick="selectOption('goal-grid',this,'goal')">
+          <div class="oc-icon">🫀</div>
+          <div class="oc-label">Здоровье</div>
+          <div class="oc-sub">Баланс и качество</div>
+        </div>
+        <div class="option-card" data-val="energy" onclick="selectOption('goal-grid',this,'goal')">
+          <div class="oc-icon">⚡</div>
+          <div class="oc-label">Энергия</div>
+          <div class="oc-sub">Бодрость и тонус</div>
+        </div>
+        <div class="option-card" data-val="recovery" onclick="selectOption('goal-grid',this,'goal')" style="grid-column:1/-1">
+          <div class="oc-icon">🔄</div>
+          <div class="oc-label">Восстановление</div>
+          <div class="oc-sub">После болезни или нагрузок</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 2: Body params ── -->
+    <div class="ob-step" id="step-1">
+      <div class="ob-step-label">Шаг 2 из 5</div>
+      <h2>Параметры тела</h2>
+      <p>Нужны для расчёта нормы калорий и БЖУ.</p>
+
+      <div class="form-group">
+        <label class="form-label">Имя <span style="color:var(--warm-gray-light);font-weight:400">(необязательно)</span></label>
+        <input class="form-input" type="text" id="ob-name" placeholder="Ваше имя">
+      </div>
+
+      <div class="input-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group">
+          <label class="form-label">Возраст</label>
+          <input class="form-input" type="number" id="ob-age" placeholder="25" min="14" max="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Пол</label>
+          <select class="form-select" id="ob-gender">
+            <option value="female">Женский</option>
+            <option value="male">Мужской</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group">
+          <label class="form-label">Рост (см)</label>
+          <input class="form-input" type="number" id="ob-height" placeholder="165" min="120" max="220">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Вес (кг)</label>
+          <input class="form-input" type="number" id="ob-weight" placeholder="65" min="30" max="250">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:.25rem">
+        <label class="form-label">Уровень активности</label>
+        <select class="form-select" id="ob-activity">
+          <option value="1.2">Минимальный — сидячий образ жизни</option>
+          <option value="1.375">Низкий — 1–2 тренировки в неделю</option>
+          <option value="1.55" selected>Средний — 3–5 тренировок в неделю</option>
+          <option value="1.725">Высокий — ежедневные тренировки</option>
+          <option value="1.9">Очень высокий — физический труд + спорт</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ── Step 3: Health conditions ── -->
+    <div class="ob-step" id="step-2">
+      <div class="ob-step-label">Шаг 3 из 5</div>
+      <h2>Состояние здоровья</h2>
+      <p>Отметьте всё, что актуально — рекомендации учтут ваши особенности.</p>
+      <div class="option-tags" id="conditions-tags">
+        <div class="option-tag" data-val="diabetes" onclick="toggleTag(this,'conditions')">Диабет 2 типа</div>
+        <div class="option-tag" data-val="hypertension" onclick="toggleTag(this,'conditions')">Гипертония</div>
+        <div class="option-tag" data-val="cholesterol" onclick="toggleTag(this,'conditions')">Высокий холестерин</div>
+        <div class="option-tag" data-val="gerd" onclick="toggleTag(this,'conditions')">Гастрит / ГЭРБ</div>
+        <div class="option-tag" data-val="ibs" onclick="toggleTag(this,'conditions')">СРК</div>
+        <div class="option-tag" data-val="thyroid" onclick="toggleTag(this,'conditions')">Щитовидная железа</div>
+        <div class="option-tag" data-val="anemia" onclick="toggleTag(this,'conditions')">Анемия</div>
+        <div class="option-tag" data-val="kidney" onclick="toggleTag(this,'conditions')">Почки / камни</div>
+        <div class="option-tag" data-val="gout" onclick="toggleTag(this,'conditions')">Подагра</div>
+        <div class="option-tag" data-val="osteoporosis" onclick="toggleTag(this,'conditions')">Остеопороз</div>
+        <div class="option-tag" data-val="celiac" onclick="toggleTag(this,'conditions')">Целиакия</div>
+        <div class="option-tag" data-val="none" onclick="toggleExclusive(this,'conditions')" style="border-style:dashed">Нет особенностей</div>
+      </div>
+    </div>
+
+    <!-- ── Step 4: Diet & restrictions ── -->
+    <div class="ob-step" id="step-3">
+      <div class="ob-step-label">Шаг 4 из 5</div>
+      <h2>Питание и ограничения</h2>
+      <p>Помогает уточнить тип питания и продукты, которых стоит избегать.</p>
+
+      <div class="form-group">
+        <label class="form-label" style="margin-bottom:.6rem">Тип питания</label>
+        <div class="option-grid" id="diet-grid" style="grid-template-columns:repeat(3,1fr);gap:.5rem">
+          <div class="option-card" data-val="omni" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🍽️</div>
+            <div class="oc-label" style="font-size:13px">Всеядный</div>
+          </div>
+          <div class="option-card" data-val="mediterranean" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🫒</div>
+            <div class="oc-label" style="font-size:13px">Средиземноморский</div>
+          </div>
+          <div class="option-card" data-val="flexitarian" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🥗</div>
+            <div class="oc-label" style="font-size:13px">Флекситарный</div>
+          </div>
+          <div class="option-card" data-val="vegetarian" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🌿</div>
+            <div class="oc-label" style="font-size:13px">Вегетарианский</div>
+          </div>
+          <div class="option-card" data-val="vegan" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🌱</div>
+            <div class="oc-label" style="font-size:13px">Веганский</div>
+          </div>
+          <div class="option-card" data-val="keto" onclick="selectOption('diet-grid',this,'diet')" style="padding:.75rem .5rem">
+            <div class="oc-icon" style="font-size:1.5rem">🥩</div>
+            <div class="oc-label" style="font-size:13px">Кето</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:1rem">
+        <label class="form-label" style="margin-bottom:.6rem">Пищевые ограничения</label>
+        <div class="option-tags" id="restrictions-tags">
+          <div class="option-tag" data-val="gluten" onclick="toggleTag(this,'restrictions')">Глютен</div>
+          <div class="option-tag" data-val="lactose" onclick="toggleTag(this,'restrictions')">Лактоза</div>
+          <div class="option-tag" data-val="nuts" onclick="toggleTag(this,'restrictions')">Орехи</div>
+          <div class="option-tag" data-val="seafood" onclick="toggleTag(this,'restrictions')">Морепродукты</div>
+          <div class="option-tag" data-val="eggs" onclick="toggleTag(this,'restrictions')">Яйца</div>
+          <div class="option-tag" data-val="soy" onclick="toggleTag(this,'restrictions')">Соя</div>
+          <div class="option-tag" data-val="citrus" onclick="toggleTag(this,'restrictions')">Цитрусовые</div>
+          <div class="option-tag" data-val="nightshades" onclick="toggleTag(this,'restrictions')">Паслёновые</div>
+          <div class="option-tag" data-val="none" onclick="toggleExclusive(this,'restrictions')" style="border-style:dashed">Нет ограничений</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 5: Summary ── -->
+    <div class="ob-step" id="step-4">
+      <div class="ob-step-label">Шаг 5 из 5</div>
+      <h2>Ваш профиль готов</h2>
+      <p>Вот что мы рассчитали на основе ваших данных.</p>
+      <table class="summary-table" id="summary-table">
+        <!-- filled by JS -->
+      </table>
+      <div class="info-box ib-sage" style="margin-top:1rem" id="summary-tip">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- ── Navigation ── -->
+    <div class="ob-nav">
+      <button class="btn btn-outline" id="btn-back" onclick="obBack()" style="display:none">
+        ← Назад
+      </button>
+      <div id="nav-spacer" style="flex:1"></div>
+      <button class="btn btn-primary" id="btn-next" onclick="obNext()">
+        Далее →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/profile.js"></script>
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let _step = 0;
+const _total = 5;
+const _data = { goal: '', goalName: '', name: '', age: 0, gender: 'female', height: 0, weight: 0, activity: 1.55, conditions: [], diet: '', restrictions: [] };
+
+const GOAL_NAMES = { loss: 'Похудение', gain: 'Набор мышц', health: 'Здоровье', energy: 'Энергия', recovery: 'Восстановление' };
+const DIET_NAMES = { omni: 'Всеядный', mediterranean: 'Средиземноморский', flexitarian: 'Флекситарный', vegetarian: 'Вегетарианский', vegan: 'Веганский', keto: 'Кето' };
+
+// ── Option helpers ─────────────────────────────────────────────────────────
+function selectOption(gridId, el, key) {
+  document.querySelectorAll('#' + gridId + ' .option-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  _data[key] = el.dataset.val;
+  if (key === 'goal') _data.goalName = GOAL_NAMES[el.dataset.val] || '';
+  if (key === 'diet') _data.dietName = DIET_NAMES[el.dataset.val] || '';
+}
+
+function toggleTag(el, key) {
+  // remove "none" if something else chosen
+  const noneEl = el.closest('.option-tags').querySelector('[data-val="none"]');
+  if (noneEl && noneEl !== el) noneEl.classList.remove('sel');
+
+  el.classList.toggle('sel');
+  _data[key] = Array.from(el.closest('.option-tags').querySelectorAll('.option-tag.sel')).map(t => t.dataset.val);
+}
+
+function toggleExclusive(el, key) {
+  const parent = el.closest('.option-tags');
+  parent.querySelectorAll('.option-tag').forEach(t => t.classList.remove('sel'));
+  el.classList.add('sel');
+  _data[key] = ['none'];
+}
+
+// ── Progress dots ──────────────────────────────────────────────────────────
+function updateDots() {
+  document.querySelectorAll('#ob-progress .ob-dot').forEach((d, i) => {
+    d.classList.remove('done', 'active');
+    if (i < _step)  d.classList.add('done');
+    if (i === _step) d.classList.add('active');
+  });
+}
+
+// ── Step navigation ────────────────────────────────────────────────────────
+function obNext() {
+  if (!validateStep()) return;
+  if (_step < _total - 1) {
+    showStep(_step + 1);
+  } else {
+    finish();
+  }
+}
+
+function obBack() {
+  if (_step > 0) showStep(_step - 1);
+}
+
+function showStep(n) {
+  document.querySelector('#step-' + _step).classList.remove('active');
+  _step = n;
+  document.querySelector('#step-' + _step).classList.add('active');
+  updateDots();
+
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+  btnBack.style.display = _step > 0 ? 'inline-flex' : 'none';
+
+  if (_step === _total - 1) {
+    btnNext.textContent = 'Начать →';
+    buildSummary();
+  } else {
+    btnNext.textContent = 'Далее →';
+  }
+}
+
+// ── Validation ─────────────────────────────────────────────────────────────
+function validateStep() {
+  if (_step === 0) {
+    if (!_data.goal) { shake('goal-grid'); return false; }
+  }
+  if (_step === 1) {
+    const age = +document.getElementById('ob-age').value;
+    const h   = +document.getElementById('ob-height').value;
+    const w   = +document.getElementById('ob-weight').value;
+    if (!age || age < 14 || age > 100) { shake('ob-age'); return false; }
+    if (!h   || h < 120 || h > 220)   { shake('ob-height'); return false; }
+    if (!w   || w < 30  || w > 250)   { shake('ob-weight'); return false; }
+    _data.name     = document.getElementById('ob-name').value.trim();
+    _data.age      = age;
+    _data.gender   = document.getElementById('ob-gender').value;
+    _data.height   = h;
+    _data.weight   = w;
+    _data.activity = +document.getElementById('ob-activity').value;
+  }
+  if (_step === 2) {
+    if (!_data.conditions.length) { _data.conditions = ['none']; }
+  }
+  if (_step === 3) {
+    if (!_data.diet) { shake('diet-grid'); return false; }
+    if (!_data.restrictions.length) { _data.restrictions = ['none']; }
+  }
+  return true;
+}
+
+function shake(id) {
+  const el = document.getElementById(id) || document.querySelector('.' + id);
+  if (!el) return;
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'shake .35s ease';
+  setTimeout(() => { el.style.animation = ''; }, 400);
+}
+
+// ── Summary ────────────────────────────────────────────────────────────────
+function buildSummary() {
+  // Mifflin–St Jeor
+  const w = _data.weight, h = _data.height, a = _data.age, g = _data.gender;
+  let bmr = g === 'male'
+    ? 10*w + 6.25*h - 5*a + 5
+    : 10*w + 6.25*h - 5*a - 161;
+  let tdee = Math.round(bmr * _data.activity);
+  let target = tdee;
+  if (_data.goal === 'loss')  target = Math.round(tdee - 400);
+  if (_data.goal === 'gain')  target = Math.round(tdee + 300);
+
+  const bmi = +(w / ((h/100)**2)).toFixed(1);
+  let bmiLabel = bmi < 18.5 ? 'Недостаточный вес' : bmi < 25 ? 'Норма' : bmi < 30 ? 'Избыточный вес' : 'Ожирение';
+
+  const protCoeff = _data.goal === 'gain' ? 2.0 : _data.goal === 'loss' ? 1.8 : 1.4;
+  const protein = Math.round(w * protCoeff);
+  const fat     = Math.round(target * 0.25 / 9);
+  const carbs   = Math.round((target - protein*4 - fat*9) / 4);
+  const water   = Math.round((w * 30 + (_data.activity > 1.55 ? 400 : 0)) / 100) / 10;
+
+  _data.calories = target;
+  _data.tdee     = tdee;
+  _data.protein  = protein;
+  _data.fat      = fat;
+  _data.carbs    = carbs;
+  _data.water    = water;
+  _data.bmi      = bmi;
+
+  const condsDisplay = (_data.conditions.includes('none') || !_data.conditions.length)
+    ? 'Нет особенностей'
+    : _data.conditions.length + ' отмечено';
+  const restrDisplay = (_data.restrictions.includes('none') || !_data.restrictions.length)
+    ? 'Нет ограничений'
+    : _data.restrictions.length + ' отмечено';
+
+  document.getElementById('summary-table').innerHTML = `
+    <tr><td>Цель</td><td>${_data.goalName}</td></tr>
+    ${_data.name ? `<tr><td>Имя</td><td>${_data.name}</td></tr>` : ''}
+    <tr><td>Возраст / пол</td><td>${_data.age} лет, ${_data.gender === 'male' ? 'мужской' : 'женский'}</td></tr>
+    <tr><td>Рост / вес</td><td>${_data.height} см / ${_data.weight} кг</td></tr>
+    <tr><td>ИМТ</td><td>${bmi} — ${bmiLabel}</td></tr>
+    <tr><td>Норма калорий</td><td>${target} ккал/день</td></tr>
+    <tr><td>Белок / жиры / углеводы</td><td>${protein} / ${fat} / ${carbs} г</td></tr>
+    <tr><td>Вода</td><td>${water} л/день</td></tr>
+    <tr><td>Тип питания</td><td>${_data.dietName || DIET_NAMES[_data.diet] || _data.diet}</td></tr>
+    <tr><td>Здоровье</td><td>${condsDisplay}</td></tr>
+    <tr><td>Ограничения</td><td>${restrDisplay}</td></tr>
+  `;
+
+  const tips = {
+    loss: 'Небольшой дефицит в 400 ккал даст −0,5 кг/нед без потери мышц.',
+    gain: 'Профицит 300 ккал + тренировки обеспечат до 0,4 кг мышц в месяц.',
+    health: 'Сбалансированный рацион снижает риск хронических заболеваний на 30–40%.',
+    energy: 'Регулярное питание каждые 3–4 часа поддерживает стабильный уровень энергии.',
+    recovery: 'Увеличенное потребление белка и антиоксидантов ускоряет восстановление.'
+  };
+  document.getElementById('summary-tip').innerHTML =
+    `<strong>💡 Совет:</strong> ${tips[_data.goal] || ''}`;
+}
+
+// ── Finish ─────────────────────────────────────────────────────────────────
+async function finish() {
+  saveProfile(_data);
+  // Save to Supabase if logged in
+  if (typeof sbSaveProfile === 'function') {
+    try { await sbSaveProfile(_data); } catch(e) { console.error('[sb] profile:', e); }
+  }
+  window.location.href = 'guide.html';
+}
+
+// ── Auth check — redirect to auth.html if not logged in ───────────────────
+(async function() {
+  if (typeof sbGetUser !== 'function') return;
+  const user = await sbGetUser();
+  if (!user) window.location.href = 'auth.html?return=index.html';
+})();
+
+// ── Shake keyframes (inject if missing) ───────────────────────────────────
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }`;
+  document.head.appendChild(style);
+})();
+
+// ── Enter key ─────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => { if (e.key === 'Enter') obNext(); });
+</script>
+</body>
+</html>

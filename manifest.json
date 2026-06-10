@@ -1,0 +1,12 @@
+{
+  "name": "NutriMove",
+  "short_name": "NutriMove",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#7c9a6e",
+  "description": "Персональный гид по питанию и фитнесу",
+  "icons": [
+    { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+.env
+*.local
+dist/
+.vscode/
+.vercel
+.claude/
+.rtk/
+package-lock.json
+awesome-design-md/
+CLAUDE.md
+.gstack/
